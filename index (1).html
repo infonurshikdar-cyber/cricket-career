@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUR Cricket | Career Dashboard</title>
+<style>
+:root{--bg:#03120d;--panel:#071d15;--panel2:#0b281c;--line:#214334;--gold:#f4b72e;--gold2:#ffd45c;--muted:#9aaca2;--white:#f4f7f4;--green:#1c6844;--red:#b94b43}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#12452b 0,#061b12 42%,#020c08 100%);color:var(--white);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{max-width:1200px;margin:auto;padding:28px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{font-weight:1000;letter-spacing:3px;color:var(--gold);font-size:26px}.brand small{display:block;color:#9fb3a6;font-size:9px;letter-spacing:4px;margin-top:2px}
+nav{display:flex;gap:8px;flex-wrap:wrap}button,.btn{border:1px solid #345443;background:#0a2118;color:#eaf1eb;padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;transition:.2s}button:hover,.btn:hover{border-color:var(--gold);color:var(--gold2);transform:translateY(-1px)}button.active,.primary{background:linear-gradient(135deg,#f4b72e,#d99312);color:#142015;border-color:#f4b72e}
+main{max-width:1200px;margin:auto;padding:10px 24px 50px}.hero{text-align:center;padding:20px 0 22px}.eyebrow{color:#a8b9ad;letter-spacing:4px;font-size:10px;font-weight:800}.hero h1{margin:5px 0 8px;font-size:clamp(48px,8vw,88px);line-height:1;color:var(--gold);letter-spacing:2px;text-shadow:0 5px 30px #d69a2538}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:780px;margin:0 auto}.stat{background:linear-gradient(145deg,#0b2419,#06160f);border:1px solid #4a522b;border-radius:22px;padding:17px 10px;box-shadow:0 8px 35px #0006}.stat strong{display:block;color:var(--gold);font-size:32px}.stat span{font-size:10px;letter-spacing:1.3px;color:#a9b8ae;font-weight:800}
+#selectedHint{margin:0 0 18px;color:#c0cdbf;font-size:12px;letter-spacing:.3px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:28px 0 13px}.section-head h2{margin:0;font-size:26px}.section-head h2 em{font-style:normal;color:var(--gold)}.muted{color:var(--muted);font-size:13px}
+.panel{background:#061810eF;border:1px solid #234333;border-radius:18px;overflow:hidden;box-shadow:0 16px 50px #0005}.toolbar{padding:13px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid #1d382b}.toolbar input{max-width:280px}
+input,select,textarea{background:#04130d;color:#eef4ee;border:1px solid #31513e;border-radius:9px;padding:11px 12px;font:inherit;min-width:0}input:focus,select:focus,textarea:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:880px;font-size:13px}th{background:#103523;color:#e5eee7;text-align:center;padding:14px 12px;white-space:nowrap}td{padding:13px 12px;border-bottom:1px solid #1b3328;text-align:center;white-space:nowrap;color:#dce6df}tr:hover td{background:#0d281b}tr.selected td{background:#292812;color:#ffd45c}.player-link{background:none;border:0;padding:2px;color:inherit;font-weight:900}.player-link:hover{transform:none}
+.profile{display:grid;grid-template-columns:1fr;gap:14px;margin:20px 0 26px}.profile-card,.detail-card,.admin-card{background:linear-gradient(145deg,#0a2519,#06160f);border:1px solid #31543d;border-radius:16px;padding:24px;box-shadow:0 12px 35px #0005}.avatar{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#f7c44d,#99610b);color:#102016;font-weight:1000;font-size:28px;box-shadow:0 7px 25px #dca02c33}.profile-top{display:flex;align-items:center;gap:15px}.profile-top h2{margin:0;color:var(--gold);font-size:36px}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.mini{background:#06160f;border:1px solid #1d3c2b;border-radius:10px;padding:12px}.mini b{display:block;color:var(--gold);font-size:20px}.mini span{font-size:10px;color:#9eafa4;text-transform:uppercase;letter-spacing:1px}.detail-card h3{margin:0 0 14px;color:var(--gold)}.detail-list{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.detail-list div{border-bottom:1px solid #1d392b;padding:7px 0}.detail-list span{display:block;color:#93a79a;font-size:11px}.detail-list b{font-size:18px;color:#f5f7f4}
+.admin{display:none}.admin.open{display:block}.public.hidden{display:none}.admin-layout{display:block}.side{display:none}.side button{text-align:left}.admin-content{min-width:0}.admin-card{margin-bottom:15px}.admin-card h3{margin:0 0 14px;color:var(--gold)}.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.form-grid label{font-size:11px;color:#a9b9ae;display:flex;flex-direction:column;gap:6px}.form-actions{display:flex;gap:9px;margin-top:13px;flex-wrap:wrap}.admin-table{min-width:560px}.match-list{display:grid;gap:9px}.match-item{border:1px solid #244333;border-radius:10px;padding:11px;display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{color:#ffd45c;background:#2c2812;border:1px solid #5a4a1c;border-radius:99px;padding:4px 8px;font-size:10px;font-weight:800}
+footer{text-align:center;color:#789184;font-size:11px;padding:26px}
+@media(max-width:760px){header{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.profile{grid-template-columns:1fr}.detail-list{grid-template-columns:repeat(2,1fr)}.admin-layout{display:block}.form-grid{grid-template-columns:repeat(2,1fr)}.side{flex-direction:row;flex-wrap:wrap}.form-grid{grid-template-columns:repeat(2,1fr)}.detail-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:430px){main{padding:8px 12px 35px}.form-grid{grid-template-columns:1fr}.hero{padding-top:12px}.stat{border-radius:15px}.stat strong{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NUR <small>CRICKET CAREER</small></div><nav><button id="homeBtn" class="active" onclick="showPublic()">PUBLIC WEBSITE</button><button id="adminBtn" onclick="showAdmin()">ADMIN PANEL</button></nav></header>
+<main>
+<section class="public" id="publicView">
+<div class="hero"><div class="eyebrow">SELECTED PLAYER · CAREER OVERVIEW</div><h1 id="heroName">NUR</h1><div id="selectedHint" class="muted">Currently viewing: NUR</div>
+<div class="cards">
+<div class="stat"><strong id="topMatches">343</strong><span>MATCHES</span></div><div class="stat"><strong id="topRuns">6456</strong><span>RUNS</span></div><div class="stat"><strong id="topWickets">475</strong><span>WICKETS</span></div><div class="stat"><strong id="topHighest">104</strong><span>HIGHEST RUN</span></div>
+</div></div>
+<div class="profile" id="profile"></div>
+<div class="section-head"><h2>সব <em>STATS</em></h2><span class="muted">Select a player to view career</span></div>
+<div class="panel"><div class="toolbar"><input id="search" placeholder="Search player..." oninput="renderTable()"><span class="muted" id="playerCount"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Player</th><th>Match</th><th>Won</th><th>Lost</th><th>Win Rate</th><th>Run</th><th>Run Avg</th><th>Wicket</th><th>Wicket Avg*</th><th>50</th><th>100</th><th>Hat-trick</th><th>Highest Run</th></tr></thead><tbody id="playersBody"></tbody></table></div></div>
+<p class="muted">*Wicket Avg = প্রতি ম্যাচে গড় উইকেট (মোট উইকেট ÷ মোট ম্যাচ)। এটি Bowling Average নয়।</p>
+</section>
+<section class="admin" id="adminView">
+<div id="adminGate" class="admin-card" style="max-width:460px;margin:30px auto;">
+  <div style="text-align:center;margin-bottom:18px"><div class="avatar" style="margin:auto">🔒</div><h2 style="color:var(--gold);margin:12px 0 5px">ADMIN LOGIN</h2><p class="muted" id="gateMessage">Admin Panel খুলতে পাসওয়ার্ড দিন</p></div>
+  <label id="newPassLabel" style="display:none;font-size:12px;color:var(--muted)">নতুন Admin Password<input id="newAdminPass" type="password" autocomplete="new-password" placeholder="কমপক্ষে 8 অক্ষর" style="display:block;width:100%;margin-top:7px"></label>
+  <label id="confirmPassLabel" style="display:none;font-size:12px;color:var(--muted);margin-top:12px">পাসওয়ার্ড আবার লিখুন<input id="confirmAdminPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড নিশ্চিত করুন" style="display:block;width:100%;margin-top:7px"></label>
+  <label id="loginPassLabel" style="font-size:12px;color:var(--muted)">Admin Password<input id="adminPassInput" type="password" autocomplete="current-password" placeholder="তোমার পাসওয়ার্ড" style="display:block;width:100%;margin-top:7px"></label>
+  <button id="gateAction" class="primary" style="width:100%;margin-top:16px" onclick="handleAdminGate()">Login</button>
+  <p class="muted" style="font-size:11px;margin-top:12px">এই সাধারণ HTML লকটি শুধু এই ব্রাউজারে বাধা দেয়; শক্তিশালী সার্ভার-ভিত্তিক নিরাপত্তা নয়।</p>
+</div>
+<div id="adminTools" style="display:none">
+<div style="display:flex;justify-content:flex-end;margin:8px 0"><button onclick="adminLogout()">Logout</button></div>
+<div class="section-head"><h2>ADMIN <em>PANEL</em></h2><span class="pill">ADMIN CONTROLS</span></div>
+<div class="admin-content">
+<div class="admin-card">
+<h3>＋ নতুন ম্যাচ যোগ</h3>
+<div class="form-grid">
+<label>Player<select id="mPlayer"></select></label>
+<label>Match<input id="mMatches" type="number" min="0" placeholder="Match"></label>
+<label>Won<input id="mWon" type="number" min="0" placeholder="Won"></label>
+<label>Lost<input id="mLost" type="number" min="0" placeholder="Lost"></label>
+<label>Run<input id="mRuns" type="number" min="0" placeholder="Run"></label>
+<label>Wicket<input id="mWickets" type="number" min="0" placeholder="Wicket"></label>
+<label>50<input id="m50" type="number" min="0" placeholder="50"></label>
+<label>100<input id="m100" type="number" min="0" placeholder="100"></label>
+<label>Hat-trick<input id="mHat" type="number" min="0" placeholder="Hat-trick"></label>
+<label>Highest Run<input id="mHighest" type="number" min="0" placeholder="Highest Run"></label>
+</div>
+<div class="form-actions"><button class="primary" onclick="addMatch()">Save Match</button></div>
+</div>
+<div class="admin-card">
+<h3>✏️ ভুল ডেটা ঠিক করুন</h3>
+<p class="muted">কোনো Player-এর Stats ভুল হলে এখানে বেছে নিয়ে বাড়াতে বা কমাতে পারবেন।</p>
+<div class="form-grid">
+<label>Player<select id="cPlayer"></select></label>
+<label>কী করবেন<select id="cAction"><option value="add">বাড়াতে</option><option value="subtract">কমাতে</option></select></label>
+<label>Match<input id="cMatches" type="number" min="0" placeholder="Match"></label>
+<label>Won<input id="cWon" type="number" min="0" placeholder="Won"></label>
+<label>Lost<input id="cLost" type="number" min="0" placeholder="Lost"></label>
+<label>Run<input id="cRuns" type="number" min="0" placeholder="Run"></label>
+<label>Wicket<input id="cWickets" type="number" min="0" placeholder="Wicket"></label>
+<label>50<input id="c50" type="number" min="0" placeholder="50"></label>
+<label>100<input id="c100" type="number" min="0" placeholder="100"></label>
+<label>Hat-trick<input id="cHat" type="number" min="0" placeholder="Hat-trick"></label>
+<label>Highest Run<input id="cHighest" type="number" min="0" placeholder="Highest Run"></label>
+</div>
+<div class="form-actions"><button class="primary" onclick="correctStats()">Stats পরিবর্তন করুন</button></div>
+</div>
+<div class="admin-card">
+<h3>♟ Player যোগ / মুছুন</h3>
+<div class="form-grid"><label>নতুন Player নাম<input id="pName" placeholder="নতুন Player নাম"></label></div>
+<div class="form-actions"><button class="primary" onclick="savePlayer()">Player যোগ করুন</button></div>
+<div class="table-wrap"><table class="admin-table"><thead><tr><th>Player</th><th>Action</th></tr></thead><tbody id="adminPlayersBody"></tbody></table></div>
+</div>
+</div>
+</div>
+</section>
+</main><footer>NUR CRICKET CAREER · Prototype preview · Built for review</footer>
+<script>
+const seedPlayers=[
+{name:'NUR',matches:343,won:167,lost:176,runs:6456,wickets:475,fifties:19,hundreds:2,hattricks:2,highest:104,conceded:0,overs:0},
+{name:'Alamin',matches:121,won:71,lost:50,runs:1828,wickets:187,fifties:3,hundreds:0,hattricks:0,highest:76,conceded:0,overs:0},
+{name:'TAWMID',matches:248,won:141,lost:107,runs:4300,wickets:301,fifties:16,hundreds:0,hattricks:1,highest:76,conceded:0,overs:0},
+{name:'JUBAYER',matches:138,won:73,lost:65,runs:2200,wickets:127,fifties:9,hundreds:1,hattricks:0,highest:100,conceded:0,overs:0},
+{name:'SABBIR',matches:119,won:52,lost:66,runs:1584,wickets:137,fifties:4,hundreds:0,hattricks:0,highest:88,conceded:0,overs:0},
+{name:'RIFAT',matches:235,won:126,lost:154,runs:4432,wickets:30,fifties:9,hundreds:1,hattricks:0,highest:152,conceded:0,overs:0},
+{name:'FASIN',matches:293,won:148,lost:145,runs:3364,wickets:304,fifties:2,hundreds:0,hattricks:2,highest:76,conceded:0,overs:0},
+{name:'MAHI',matches:254,won:130,lost:123,runs:1968,wickets:201,fifties:2,hundreds:0,hattricks:1,highest:52,conceded:0,overs:0},
+{name:'RAFUN',matches:247,won:124,lost:124,runs:1812,wickets:46,fifties:0,hundreds:0,hattricks:0,highest:44,conceded:0,overs:0},
+{name:'Tanim',matches:48,won:23,lost:25,runs:248,wickets:9,fifties:0,hundreds:0,hattricks:0,highest:16,conceded:0,overs:0}
+];
+let players=JSON.parse(localStorage.getItem('nurPlayers')||'null')||seedPlayers;
+let matches=JSON.parse(localStorage.getItem('nurMatches')||'[]');let selected='NUR',editing=null;
+function persist(){localStorage.setItem('nurPlayers',JSON.stringify(players));localStorage.setItem('nurMatches',JSON.stringify(matches))}
+function num(n){return Number(n||0)}
+function rate(p){return p.matches?((p.won/p.matches)*100).toFixed(2)+'%':'0.00%'}
+function avg(p){return p.matches?(p.runs/p.matches).toFixed(2):'0.00'}
+function wavg(p){return p.matches?(p.wickets/p.matches).toFixed(2):'0.00'}
+function renderTable(){let q=(document.getElementById('search').value||'').toLowerCase();let arr=players.filter(p=>p.name.toLowerCase().includes(q));document.getElementById('playerCount').textContent=arr.length+' PLAYERS';document.getElementById('playersBody').innerHTML=arr.map(p=>`<tr class="${p.name===selected?'selected':''}" onclick="selectPlayer('${esc(p.name)}')" style="cursor:pointer"><td><button class="player-link" onclick="event.stopPropagation();selectPlayer('${esc(p.name)}')">${esc(p.name)}</button></td><td>${p.matches}</td><td>${p.won}</td><td>${p.lost}</td><td>${rate(p)}</td><td>${p.runs}</td><td>${avg(p)}</td><td>${p.wickets}</td><td>${wavg(p)}</td><td>${p.fifties}</td><td>${p.hundreds}</td><td>${p.hattricks}</td><td>${p.highest}</td></tr>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function selectPlayer(name){selected=name;let p=players.find(x=>x.name===name);if(!p)return;document.getElementById('heroName').textContent=p.name;document.getElementById('selectedHint').textContent='Currently viewing: '+p.name+' · এই খেলোয়াড়ের সম্পূর্ণ ক্যারিয়ার নিচে দেখানো হচ্ছে';document.getElementById('topMatches').textContent=p.matches;document.getElementById('topRuns').textContent=p.runs;document.getElementById('topWickets').textContent=p.wickets;document.getElementById('topHighest').textContent=p.highest;let history=matches.filter(m=>m.player===p.name).slice().reverse();
+document.getElementById('profile').innerHTML=`<div class="profile-card"><div class="profile-top"><div class="avatar">${esc(p.name.slice(0,2).toUpperCase())}</div><div><div class="eyebrow">SELECTED PLAYER · FULL CAREER</div><h2>${esc(p.name)}</h2><span class="muted">Complete career overview</span></div></div><div class="mini-grid"><div class="mini"><b>${p.matches}</b><span>Matches</span></div><div class="mini"><b>${p.runs}</b><span>Total runs</span></div><div class="mini"><b>${p.wickets}</b><span>Total wickets</span></div><div class="mini"><b>${p.highest}</b><span>Highest score</span></div><div class="mini"><b>${rate(p)}</b><span>Win rate</span></div><div class="mini"><b>${p.won} / ${p.lost}</b><span>Won / Lost</span></div></div></div><div class="detail-card"><h3>Complete Career Statistics</h3><div class="detail-list"><div><span>Run average / match</span><b>${avg(p)}</b></div><div><span>Wicket average / match</span><b>${wavg(p)}</b></div><div><span>50s</span><b>${p.fifties}</b></div><div><span>100s</span><b>${p.hundreds}</b></div><div><span>Hat-tricks</span><b>${p.hattricks}</b></div></div></div><div class="detail-card"><h3>Match-by-Match Career History</h3>${history.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Opponent</th><th>Runs</th><th>Wickets</th><th>Result</th></tr></thead><tbody>${history.map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.opponent||'—')}</td><td>${m.runs}</td><td>${m.wickets}</td><td>${esc(m.result)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">এই খেলোয়াড়ের ম্যাচভিত্তিক ইতিহাস এখনো যোগ করা হয়নি। Admin Panel থেকে Match Record যোগ করলে এখানে দেখা যাবে।'}</div>`;renderTable()}
+function showPublic(){document.getElementById('publicView').classList.remove('hidden');document.getElementById('adminView').classList.remove('open');document.getElementById('homeBtn').classList.add('active');document.getElementById('adminBtn').classList.remove('active')}
+function showAdmin(){document.getElementById('publicView').classList.add('hidden');document.getElementById('adminView').classList.add('open');document.getElementById('adminBtn').classList.add('active');document.getElementById('homeBtn').classList.remove('active');renderAdmin()}
+function renderAdmin(){
+ const opts=players.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');
+ document.getElementById('mPlayer').innerHTML=opts;
+ document.getElementById('cPlayer').innerHTML=opts;
+ document.getElementById('adminPlayersBody').innerHTML=players.map(p=>`<tr><td>${esc(p.name)}</td><td><button onclick="deletePlayer('${esc(p.name)}')">মুছুন</button></td></tr>`).join('');
+}
+function val(id){return document.getElementById(id).value}
+function savePlayer(){
+ let name=val('pName').trim();
+ if(!name){alert('Player name লিখুন');return}
+ if(players.some(x=>x.name.toLowerCase()===name.toLowerCase())){alert('এই Player আগে থেকেই আছে');return}
+ players.push({name,matches:0,won:0,lost:0,runs:0,wickets:0,fifties:0,hundreds:0,hattricks:0,highest:0,conceded:0,overs:0});
+ selected=name;persist();document.getElementById('pName').value='';renderAdmin();selectPlayer(name);
+}
+function addMatch(){
+ let name=val('mPlayer'),p=players.find(x=>x.name===name);if(!p)return;
+ let add={matches:num(val('mMatches')),won:num(val('mWon')),lost:num(val('mLost')),runs:num(val('mRuns')),wickets:num(val('mWickets')),fifties:num(val('m50')),hundreds:num(val('m100')),hattricks:num(val('mHat')),highest:num(val('mHighest'))};
+ if(add.won+add.lost>add.matches){alert('Won + Lost, Match-এর চেয়ে বেশি হতে পারবে না');return}
+ Object.keys(add).forEach(k=>{if(k==='highest')p.highest=Math.max(p.highest,add[k]);else p[k]=(num(p[k])+add[k])});
+ persist();selectPlayer(name);['mMatches','mWon','mLost','mRuns','mWickets','m50','m100','mHat','mHighest'].forEach(id=>document.getElementById(id).value='');
+ alert('ম্যাচের তথ্য যোগ হয়েছে এবং Player-এর Career Stats আপডেট হয়েছে।');
+}
+function correctStats(){
+ let name=val('cPlayer'),p=players.find(x=>x.name===name);if(!p)return;
+ let sign=val('cAction')==='add'?1:-1;
+ let fields={matches:'cMatches',won:'cWon',lost:'cLost',runs:'cRuns',wickets:'cWickets',fifties:'c50',hundreds:'c100',hattricks:'cHat'};
+ for(const [key,id] of Object.entries(fields)){p[key]=num(p[key])+sign*num(val(id));if(p[key]<0){alert(key+' শূন্যের নিচে হতে পারবে না');return}}
+ let high=num(val('cHighest'));
+ if(high){p.highest=sign===1?Math.max(num(p.highest),high):Math.max(0,num(p.highest)-high)}
+ if(p.won+p.lost>p.matches){alert('Won + Lost, Match-এর চেয়ে বেশি হতে পারবে না');return}
+ persist();selectPlayer(name);['cMatches','cWon','cLost','cRuns','cWickets','c50','c100','cHat','cHighest'].forEach(id=>document.getElementById(id).value='');
+ alert('Player-এর Stats পরিবর্তন হয়েছে।');
+}
+function deletePlayer(name){
+ if(!confirm(name+' মুছে ফেলবেন?'))return;
+ players=players.filter(p=>p.name!==name);matches=matches.filter(m=>m.player!==name);
+ if(selected===name)selected=players[0]?.name||'';
+ persist();renderAdmin();if(selected)selectPlayer(selected);
+}
+// Simple browser-only Admin password gate (not server-side authentication).
+const ADMIN_HASH_KEY='nurAdminPasswordHashV1';
+const ADMIN_SALT_KEY='nurAdminPasswordSaltV1';
+let adminUnlocked=false;
+function bytesToHex(buf){return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function hashAdminPassword(password,salt){
+ const data=new TextEncoder().encode(salt+password);
+ return bytesToHex(await crypto.subtle.digest('SHA-256',data));
+}
+function refreshAdminGate(){
+ const configured=!!localStorage.getItem(ADMIN_HASH_KEY);
+ document.getElementById('gateMessage').textContent=configured?'Admin Panel খুলতে পাসওয়ার্ড দিন':'প্রথমবারের মতো নিজের Admin Password সেট করুন';
+ document.getElementById('newPassLabel').style.display=configured?'none':'block';
+ document.getElementById('confirmPassLabel').style.display=configured?'none':'block';
+ document.getElementById('loginPassLabel').style.display=configured?'block':'none';
+ document.getElementById('gateAction').textContent=configured?'Login':'Set Admin Password';
+}
+async function handleAdminGate(){
+ const configured=!!localStorage.getItem(ADMIN_HASH_KEY);
+ if(!configured){
+  const a=document.getElementById('newAdminPass').value,b=document.getElementById('confirmAdminPass').value;
+  if(a.length<8){alert('কমপক্ষে ৮ অক্ষরের পাসওয়ার্ড দিন।');return}
+  if(a!==b){alert('দুটি পাসওয়ার্ড মেলেনি।');return}
+  const salt=bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+  localStorage.setItem(ADMIN_SALT_KEY,salt);
+  localStorage.setItem(ADMIN_HASH_KEY,await hashAdminPassword(a,salt));
+  document.getElementById('newAdminPass').value='';document.getElementById('confirmAdminPass').value='';
+ }else{
+  const pass=document.getElementById('adminPassInput').value;
+  const salt=localStorage.getItem(ADMIN_SALT_KEY);
+  const entered=await hashAdminPassword(pass,salt||'');
+  if(entered!==localStorage.getItem(ADMIN_HASH_KEY)){alert('ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।');return}
+  document.getElementById('adminPassInput').value='';
+ }
+ adminUnlocked=true;
+ document.getElementById('adminGate').style.display='none';
+ document.getElementById('adminTools').style.display='block';
+ renderAdmin();
+}
+function adminLogout(){
+ adminUnlocked=false;
+ document.getElementById('adminTools').style.display='none';
+ document.getElementById('adminGate').style.display='block';
+ refreshAdminGate();
+}
+const originalShowAdmin=showAdmin;
+showAdmin=function(){
+ document.getElementById('publicView').classList.add('hidden');
+ document.getElementById('adminView').classList.add('open');
+ document.getElementById('adminBtn').classList.add('active');
+ document.getElementById('homeBtn').classList.remove('active');
+ if(adminUnlocked){document.getElementById('adminGate').style.display='none';document.getElementById('adminTools').style.display='block';renderAdmin();}
+ else{document.getElementById('adminGate').style.display='block';document.getElementById('adminTools').style.display='none';refreshAdminGate();}
+};
+selectPlayer(selected);
+</script></body></html>
