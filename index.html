@@ -20,6 +20,12 @@ input,select,textarea{background:#04130d;color:#eef4ee;border:1px solid #31513e;
 footer{text-align:center;color:#789184;font-size:11px;padding:26px}
 @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.profile{grid-template-columns:1fr}.detail-list{grid-template-columns:repeat(2,1fr)}.admin-layout{display:block}.form-grid{grid-template-columns:repeat(2,1fr)}.side{flex-direction:row;flex-wrap:wrap}.form-grid{grid-template-columns:repeat(2,1fr)}.detail-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:430px){main{padding:8px 12px 35px}.form-grid{grid-template-columns:1fr}.hero{padding-top:12px}.stat{border-radius:15px}.stat strong{font-size:27px}}
+
+.ranking-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ranking-tabs button{font-size:12px}
+.ranking-tabs button.active{background:linear-gradient(135deg,#f4b72e,#d99312);color:#142015}
+.ranking-panel{margin-top:12px}
+.ranking-note{padding:12px 14px;color:#9aaca2;font-size:12px}
 </style>
 </head>
 <body>
@@ -35,8 +41,35 @@ footer{text-align:center;color:#789184;font-size:11px;padding:26px}
 <div class="panel"><div class="toolbar"><input id="search" placeholder="Search player..." oninput="renderTable()"><span class="muted" id="playerCount"></span></div>
 <div class="table-wrap"><table><thead><tr><th>Player</th><th>Match</th><th>Won</th><th>Lost</th><th>Win Rate</th><th>Run</th><th>Run Avg</th><th>Wicket</th><th>Wicket Avg*</th><th>50</th><th>100</th><th>Hat-trick</th><th>Highest Run</th></tr></thead><tbody id="playersBody"></tbody></table></div></div>
 <p class="muted">*Wicket Avg = প্রতি ম্যাচে গড় উইকেট (মোট উইকেট ÷ মোট ম্যাচ)। এটি Bowling Average নয়।</p>
+
+<div class="section-head"><h2>PLAYER <em>RANKING</em></h2><span class="muted">একটি Ranking Section · ৭টি বিভাগ</span></div>
+<div class="panel ranking-panel">
+  <div class="ranking-note">নিচের ৭টি Ranking একই সেকশনের ভেতরে থাকবে। প্রতিটি বিভাগে সংশ্লিষ্ট পরিসংখ্যানে এগিয়ে থাকা খেলোয়াড় আগে দেখানো হবে।</div>
+  <div class="ranking-tabs" style="padding:0 13px">
+    <button class="active" data-rank="allrounder" onclick="setRanking('allrounder',this)">All-Rounder</button>
+    <button data-rank="batting" onclick="setRanking('batting',this)">Batting</button>
+    <button data-rank="bowling" onclick="setRanking('bowling',this)">Bowling</button>
+    <button data-rank="win" onclick="setRanking('win',this)">Win</button>
+    <button data-rank="run" onclick="setRanking('run',this)">Run</button>
+    <button data-rank="fifty" onclick="setRanking('fifty',this)">Fifty</button>
+    <button data-rank="hundred" onclick="setRanking('hundred',this)">Hundred</button>
+  </div>
+  <div class="table-wrap"><table style="min-width:560px">
+    <thead><tr><th>Rank</th><th>Player</th><th>Run</th><th>Run Avg</th><th>Wicket</th><th>Wicket Avg</th></tr></thead>
+    <tbody id="rankingBody"></tbody>
+  </table></div>
+</div>
+
 </section>
 <section class="admin" id="adminView">
+<div id="adminGate" class="admin-card" style="max-width:460px;margin:30px auto;">
+  <div style="text-align:center;margin-bottom:18px"><div class="avatar" style="margin:auto">🔒</div><h2 style="color:var(--gold);margin:12px 0 5px">ADMIN LOGIN</h2><p class="muted" id="gateMessage">Admin Panel খুলতে পাসওয়ার্ড দিন</p></div>
+  <label id="loginPassLabel" style="font-size:12px;color:var(--muted)">Admin Password<input id="adminPassInput" type="password" autocomplete="current-password" placeholder="তোমার Admin Password" style="display:block;width:100%;margin-top:7px"></label>
+  <button id="gateAction" class="primary" style="width:100%;margin-top:16px" onclick="handleAdminGate()">Login</button>
+  <p class="muted" style="font-size:11px;margin-top:12px">Admin Password সার্ভারে যাচাই করা হবে। সাধারণ ভিজিটর শুধু পরিসংখ্যান দেখতে পারবে।</p>
+</div>
+<div id="adminTools" style="display:none">
+<div style="display:flex;justify-content:flex-end;margin:8px 0"><button onclick="adminLogout()">Logout</button></div>
 <div class="section-head"><h2>ADMIN <em>PANEL</em></h2><span class="pill">ADMIN CONTROLS</span></div>
 <div class="admin-content">
 <div class="admin-card">
@@ -80,6 +113,7 @@ footer{text-align:center;color:#789184;font-size:11px;padding:26px}
 <div class="table-wrap"><table class="admin-table"><thead><tr><th>Player</th><th>Action</th></tr></thead><tbody id="adminPlayersBody"></tbody></table></div>
 </div>
 </div>
+</div>
 </section>
 </main><footer>NUR CRICKET CAREER · Prototype preview · Built for review</footer>
 <script>
@@ -90,19 +124,136 @@ const seedPlayers=[
 {name:'JUBAYER',matches:138,won:73,lost:65,runs:2200,wickets:127,fifties:9,hundreds:1,hattricks:0,highest:100,conceded:0,overs:0},
 {name:'SABBIR',matches:119,won:52,lost:66,runs:1584,wickets:137,fifties:4,hundreds:0,hattricks:0,highest:88,conceded:0,overs:0},
 {name:'RIFAT',matches:235,won:126,lost:154,runs:4432,wickets:30,fifties:9,hundreds:1,hattricks:0,highest:152,conceded:0,overs:0},
-{name:'FASIN',matches:293,won:148,lost:145,runs:3364,wickets:304,fifties:2,hundreds:0,hattricks:2,highest:76,conceded:0,overs:0},
+{name:'Easin',matches:293,won:148,lost:145,runs:3364,wickets:304,fifties:2,hundreds:0,hattricks:2,highest:76,conceded:0,overs:0},
 {name:'MAHI',matches:254,won:130,lost:123,runs:1968,wickets:201,fifties:2,hundreds:0,hattricks:1,highest:52,conceded:0,overs:0},
 {name:'RAFUN',matches:247,won:124,lost:124,runs:1812,wickets:46,fifties:0,hundreds:0,hattricks:0,highest:44,conceded:0,overs:0},
 {name:'Tanim',matches:48,won:23,lost:25,runs:248,wickets:9,fifties:0,hundreds:0,hattricks:0,highest:16,conceded:0,overs:0}
 ];
-let players=JSON.parse(localStorage.getItem('nurPlayers')||'null')||seedPlayers;
-let matches=JSON.parse(localStorage.getItem('nurMatches')||'[]');let selected='NUR',editing=null;
-function persist(){localStorage.setItem('nurPlayers',JSON.stringify(players));localStorage.setItem('nurMatches',JSON.stringify(matches))}
+// Shared data is loaded from Google Sheets through Code.gs.
+let players=[], matches=[], selected='NUR', editing=null;
+let adminToken=sessionStorage.getItem('nurAdminSession')||'';
+function persist(){
+  if(!adminToken){alert('Admin session নেই। আবার Admin Login করুন।');return;}
+  google.script.run.withSuccessHandler(()=>loadPublicData())
+    .withFailureHandler(err=>alert('তথ্য সংরক্ষণ হয়নি: '+(err.message||err)))
+    .saveAllData(adminToken,players,matches);
+}
+function loadPublicData(){
+  google.script.run.withSuccessHandler(data=>{
+    players=data.players||[]; matches=data.matches||[];
+    if(!players.length){alert('Database-এ Player পাওয়া যায়নি।');return;}
+    if(!players.some(p=>p.name===selected)) selected=players[0].name;
+    selectPlayer(selected); renderTable();
+  }).withFailureHandler(err=>alert('ডেটা লোড হয়নি: '+(err.message||err))).getPublicData();
+}
 function num(n){return Number(n||0)}
 function rate(p){return p.matches?((p.won/p.matches)*100).toFixed(2)+'%':'0.00%'}
 function avg(p){return p.matches?(p.runs/p.matches).toFixed(2):'0.00'}
 function wavg(p){return p.matches?(p.wickets/p.matches).toFixed(2):'0.00'}
-function renderTable(){let q=(document.getElementById('search').value||'').toLowerCase();let arr=players.filter(p=>p.name.toLowerCase().includes(q));document.getElementById('playerCount').textContent=arr.length+' PLAYERS';document.getElementById('playersBody').innerHTML=arr.map(p=>`<tr class="${p.name===selected?'selected':''}" onclick="selectPlayer('${esc(p.name)}')" style="cursor:pointer"><td><button class="player-link" onclick="event.stopPropagation();selectPlayer('${esc(p.name)}')">${esc(p.name)}</button></td><td>${p.matches}</td><td>${p.won}</td><td>${p.lost}</td><td>${rate(p)}</td><td>${p.runs}</td><td>${avg(p)}</td><td>${p.wickets}</td><td>${wavg(p)}</td><td>${p.fifties}</td><td>${p.hundreds}</td><td>${p.hattricks}</td><td>${p.highest}</td></tr>`).join('')}
+
+let currentRanking='allrounder';
+function rankingValue(p,type){
+  const m=num(p.matches);
+  const runAvg=m?num(p.runs)/m:0;
+  const wicketAvg=m?num(p.wickets)/m:0;
+  if(type==='allrounder') return runAvg+wicketAvg;
+  if(type==='batting' || type==='run') return runAvg;
+  if(type==='bowling') return wicketAvg;
+  if(type==='win') return m?(num(p.won)/m)*100:0;
+  if(type==='fifty') return num(p.fifties);
+  if(type==='hundred') return num(p.hundreds);
+  return 0;
+}
+function rankingLabel(type){
+  return ({allrounder:'Batting Average + Wicket Average',batting:'Run Average অনুযায়ী',bowling:'Wicket Average অনুযায়ী',win:'Win Average অনুযায়ী',run:'সর্বোচ্চ Run অনুযায়ী',fifty:'সর্বোচ্চ 50 অনুযায়ী',hundred:'সর্বোচ্চ শতক অনুযায়ী'})[type]||'Statistics';
+}
+function setRanking(type,button){
+  currentRanking=type;
+  document.querySelectorAll('.ranking-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.rank===type));
+  renderRanking();
+}
+function renderRanking(){
+  const body=document.getElementById('rankingBody');
+  if(!body)return;
+  const type=currentRanking;
+  const table=body.closest('table');
+  const thead=table.querySelector('thead tr');
+  let headers='';
+  if(type==='allrounder') headers='<th>Rank</th><th>Player</th><th>Run</th><th>Run Avg</th><th>Wicket</th><th>Wicket Avg</th>';
+  else if(type==='batting') headers='<th>Rank</th><th>Player</th><th>Match</th><th>Runs</th><th>Average</th><th>50s</th><th>100s</th><th>Best</th>';
+  else if(type==='bowling') headers='<th>Rank</th><th>Player</th><th>Wicket Avg</th><th>Wicket</th><th>Match</th>';
+  else if(type==='win') headers='<th>Rank</th><th>Player</th><th>Win Avg</th><th>Win</th><th>Match</th><th>Lost</th>';
+  else if(type==='fifty') headers='<th>Rank</th><th>Player</th><th>50</th>';
+  else if(type==='hundred') headers='<th>Rank</th><th>Player</th><th>100</th>';
+  else headers='<th>Rank</th><th>Player</th><th>Match</th><th>Runs</th><th>Average</th><th>50s</th><th>100s</th><th>Best</th>';
+  thead.innerHTML=headers;
+  const runAverage=p=>num(p.matches)?num(p.runs)/num(p.matches):0;
+  const wicketAverage=p=>num(p.matches)?num(p.wickets)/num(p.matches):0;
+  const winAverage=p=>num(p.matches)?num(p.won)/num(p.matches)*100:0;
+  const sorted=players.slice().sort((a,b)=>{
+    if(type==='allrounder') return (runAverage(b)*wicketAverage(b))-(runAverage(a)*wicketAverage(a)) || a.name.localeCompare(b.name);
+    if(type==='batting') return runAverage(b)-runAverage(a) || a.name.localeCompare(b.name);
+    if(type==='bowling') return wicketAverage(b)-wicketAverage(a) || a.name.localeCompare(b.name);
+    if(type==='win') return winAverage(b)-winAverage(a) || a.name.localeCompare(b.name);
+    if(type==='fifty') return num(b.fifties)-num(a.fifties) || a.name.localeCompare(b.name);
+    if(type==='hundred') return num(b.hundreds)-num(a.hundreds) || a.name.localeCompare(b.name);
+    return num(b.runs)-num(a.runs) || a.name.localeCompare(b.name);
+  });
+  body.innerHTML=sorted.map((p,i)=>{
+    const player=`<button class="player-link" onclick="selectPlayer('${esc(p.name)}')">${esc(p.name)}</button>`;
+    if(type==='allrounder') return `<tr><td>${i+1}</td><td>${player}</td><td>${num(p.runs)}</td><td>${avg(p)}</td><td>${num(p.wickets)}</td><td>${wavg(p)}</td></tr>`;
+    if(type==='batting') return `<tr><td>${i+1}</td><td>${player}</td><td>${num(p.matches)}</td><td>${num(p.runs)}</td><td>${avg(p)}</td><td>${num(p.fifties)}</td><td>${num(p.hundreds)}</td><td>${num(p.highest)}</td></tr>`;
+    if(type==='bowling') return `<tr><td>${i+1}</td><td>${player}</td><td>${wavg(p)}</td><td>${num(p.wickets)}</td><td>${num(p.matches)}</td></tr>`;
+    if(type==='win') return `<tr><td>${i+1}</td><td>${player}</td><td>${winAverage(p).toFixed(1)}%</td><td>${num(p.won)}</td><td>${num(p.matches)}</td><td>${num(p.lost)}</td></tr>`;
+    if(type==='fifty') return `<tr><td>${i+1}</td><td>${player}</td><td>${num(p.fifties)}</td></tr>`;
+    if(type==='hundred') return `<tr><td>${i+1}</td><td>${player}</td><td>${num(p.hundreds)}</td></tr>`;
+    return `<tr><td>${i+1}</td><td>${player}</td><td>${num(p.matches)}</td><td>${num(p.runs)}</td><td>${avg(p)}</td><td>${num(p.fifties)}</td><td>${num(p.hundreds)}</td><td>${num(p.highest)}</td></tr>`;
+  }).join('');
+}
+
+function overallPerformanceOrder(list){
+  // প্রতিটি ইতিবাচক পারফরম্যান্স সূচকে আলাদা র‍্যাংক; কম rank-sum = ভালো সামগ্রিক অবস্থান।
+  // Match/Lost-কে বেশি হওয়া ভালো হিসেবে গণনা করা হয় না।
+  const metrics=[
+    p=>num(p.matches)?num(p.won)/num(p.matches)*100:0, // Win rate
+    p=>num(p.matches)?num(p.runs)/num(p.matches):0,   // Run average
+    p=>num(p.runs),                                   // Total runs
+    p=>num(p.matches)?num(p.wickets)/num(p.matches):0,// Wicket average
+    p=>num(p.wickets),                                // Total wickets
+    p=>num(p.fifties),
+    p=>num(p.hundreds),
+    p=>num(p.hattricks),
+    p=>num(p.highest)
+  ];
+  const scores=new Map(list.map(p=>[p,0]));
+  for(const metric of metrics){
+    const ordered=list.slice().sort((a,b)=>metric(b)-metric(a));
+    let previous=null, rank=0;
+    ordered.forEach((p,index)=>{
+      const value=metric(p);
+      if(index===0 || value!==previous) rank=index+1;
+      scores.set(p,scores.get(p)+rank);
+      previous=value;
+    });
+  }
+  return list.slice().sort((a,b)=>{
+    const scoreDiff=scores.get(a)-scores.get(b);
+    if(scoreDiff) return scoreDiff;
+    // সমান সামগ্রিক স্কোর হলে পরিসংখ্যানের অগ্রাধিকারক্রমে tie-break।
+    for(const metric of metrics){
+      const diff=metric(b)-metric(a);
+      if(diff) return diff;
+    }
+    return 0;
+  });
+}
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const arr=overallPerformanceOrder(players).filter(p=>p.name.toLowerCase().includes(q));
+  document.getElementById('playerCount').textContent=arr.length+' PLAYERS';
+  document.getElementById('playersBody').innerHTML=arr.map(p=>`<tr class="${p.name===selected?'selected':''}" onclick="selectPlayer('${esc(p.name)}')" style="cursor:pointer"><td><button class="player-link" onclick="event.stopPropagation();selectPlayer('${esc(p.name)}')">${esc(p.name)}</button></td><td>${p.matches}</td><td>${p.won}</td><td>${p.lost}</td><td>${rate(p)}</td><td>${p.runs}</td><td>${avg(p)}</td><td>${p.wickets}</td><td>${wavg(p)}</td><td>${p.fifties}</td><td>${p.hundreds}</td><td>${p.hattricks}</td><td>${p.highest}</td></tr>`).join('');
+  renderRanking();
+}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function selectPlayer(name){selected=name;let p=players.find(x=>x.name===name);if(!p)return;document.getElementById('heroName').textContent=p.name;document.getElementById('selectedHint').textContent='Currently viewing: '+p.name+' · এই খেলোয়াড়ের সম্পূর্ণ ক্যারিয়ার নিচে দেখানো হচ্ছে';document.getElementById('topMatches').textContent=p.matches;document.getElementById('topRuns').textContent=p.runs;document.getElementById('topWickets').textContent=p.wickets;document.getElementById('topHighest').textContent=p.highest;let history=matches.filter(m=>m.player===p.name).slice().reverse();
 document.getElementById('profile').innerHTML=`<div class="profile-card"><div class="profile-top"><div class="avatar">${esc(p.name.slice(0,2).toUpperCase())}</div><div><div class="eyebrow">SELECTED PLAYER · FULL CAREER</div><h2>${esc(p.name)}</h2><span class="muted">Complete career overview</span></div></div><div class="mini-grid"><div class="mini"><b>${p.matches}</b><span>Matches</span></div><div class="mini"><b>${p.runs}</b><span>Total runs</span></div><div class="mini"><b>${p.wickets}</b><span>Total wickets</span></div><div class="mini"><b>${p.highest}</b><span>Highest score</span></div><div class="mini"><b>${rate(p)}</b><span>Win rate</span></div><div class="mini"><b>${p.won} / ${p.lost}</b><span>Won / Lost</span></div></div></div><div class="detail-card"><h3>Complete Career Statistics</h3><div class="detail-list"><div><span>Run average / match</span><b>${avg(p)}</b></div><div><span>Wicket average / match</span><b>${wavg(p)}</b></div><div><span>50s</span><b>${p.fifties}</b></div><div><span>100s</span><b>${p.hundreds}</b></div><div><span>Hat-tricks</span><b>${p.hattricks}</b></div></div></div><div class="detail-card"><h3>Match-by-Match Career History</h3>${history.length?`<div class="table-wrap"><table class="admin-table"><thead><tr><th>Date</th><th>Opponent</th><th>Runs</th><th>Wickets</th><th>Result</th></tr></thead><tbody>${history.map(m=>`<tr><td>${esc(m.date)}</td><td>${esc(m.opponent||'—')}</td><td>${m.runs}</td><td>${m.wickets}</td><td>${esc(m.result)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">এই খেলোয়াড়ের ম্যাচভিত্তিক ইতিহাস এখনো যোগ করা হয়নি। Admin Panel থেকে Match Record যোগ করলে এখানে দেখা যাবে।'}</div>`;renderTable()}
@@ -147,5 +298,39 @@ function deletePlayer(name){
  if(selected===name)selected=players[0]?.name||'';
  persist();renderAdmin();if(selected)selectPlayer(selected);
 }
-selectPlayer(selected);
+// Server-side Admin authentication.
+let adminUnlocked=false;
+function handleAdminGate(){
+  const pass=document.getElementById('adminPassInput').value;
+  if(!pass){alert('Admin Password লিখুন।');return;}
+  document.getElementById('gateAction').disabled=true;
+  google.script.run.withSuccessHandler(result=>{
+    document.getElementById('gateAction').disabled=false;
+    document.getElementById('adminPassInput').value='';
+    if(!result || !result.ok){alert('ভুল Admin Password।');return;}
+    adminToken=result.token; sessionStorage.setItem('nurAdminSession',adminToken);
+    adminUnlocked=true;
+    document.getElementById('adminGate').style.display='none';
+    document.getElementById('adminTools').style.display='block'; renderAdmin();
+  }).withFailureHandler(err=>{
+    document.getElementById('gateAction').disabled=false;
+    alert('Login করা যায়নি: '+(err.message||err));
+  }).loginAdmin(pass);
+}
+function adminLogout(){
+  adminUnlocked=false; adminToken=''; sessionStorage.removeItem('nurAdminSession');
+  document.getElementById('adminTools').style.display='none';
+  document.getElementById('adminGate').style.display='block';
+  document.getElementById('adminPassInput').value='';
+}
+const originalShowAdmin=showAdmin;
+showAdmin=function(){
+ document.getElementById('publicView').classList.add('hidden');
+ document.getElementById('adminView').classList.add('open');
+ document.getElementById('adminBtn').classList.add('active');
+ document.getElementById('homeBtn').classList.remove('active');
+ if(adminUnlocked){document.getElementById('adminGate').style.display='none';document.getElementById('adminTools').style.display='block';renderAdmin();}
+ else{document.getElementById('adminGate').style.display='block';document.getElementById('adminTools').style.display='none';}
+};
+loadPublicData();
 </script></body></html>
